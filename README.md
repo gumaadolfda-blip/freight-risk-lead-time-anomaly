@@ -22,3 +22,31 @@ An end-to-end machine learning and operational risk-triage pipeline built on `gl
 ### 2. Disruption Early-Warning Classification (`Disruption_Occurred`)
 
 | Model | Test ROC-AUC | Test Accuracy | Test Precision | Test Recall | Test F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **LogisticRegression** | **0.8291** | **0.7688** | **0.8731** | 0.7038 | **0.7794** |
+| GradientBoostingClassifier | 0.8243 | 0.7640 | 0.8593 | 0.7080 | 0.7764 |
+| RandomForestClassifier | 0.8121 | 0.7520 | 0.8342 | **0.7109** | 0.7676 |
+
+#### Threshold Sweep (`LogisticRegression`)
+
+| Threshold | Precision | Recall | F1 | TN | FP | FN | TP |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 0.50 | 0.8731 | 0.7038 | 0.7794 | 462 | 79 | 210 | 499 |
+| 0.45 | 0.8548 | 0.7405 | 0.7935 | 436 | 105 | 184 | 525 |
+| **0.40** | 0.8032 | **0.7757** | **0.7892** | 405 | 136 | 159 | 550 |
+| 0.35 | 0.7429 | 0.8265 | 0.7825 | 337 | 204 | 123 | 586 |
+
+### 3. Anomaly Detection (`IsolationForest`) & Escalation Tiers
+
+Flagged **400 / 5,000** anomalous shipments (`contamination = 0.08`) and combined anomaly status, predicted lead-time pressure (`p75 = 21.07` days), and predicted disruption risk into three operational tiers:
+
+| Escalation Tier | Shipments | Actual Disruption Rate | Mean Actual Lead Days | Mean Pred. Disruption Prob. |
+| :--- | :---: | :---: | :---: | :---: |
+| **High-Risk Escalation** | 1,776 | **0.9285** | **40.20** | 0.8416 |
+| **Watchlist** | 949 | 0.4173 | 14.82 | 0.5318 |
+| **Normal** | 2,275 | 0.3754 | 6.49 | 0.3482 |
+
+## Notes & Lessons Learned
+
+- **Collinearity check:** Combining ordinal `weather_severity` with all five one-hot `Weather_Condition` indicators can introduce collinearity in linear weights—worth auditing when interpreting linear feature coefficients.
+- **Portability:** Uses relative `Path` resolution so the notebook runs cleanly across local environments, Streamlit apps, and GitHub repositories without hardcoded machine paths.
